@@ -1,0 +1,36 @@
+
+name: Dead Flyers Daily Photo
+
+on:
+  schedule:
+    - cron: "30 20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-photo:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Publish photo
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+        run: python post_photo.py
+
+      - name: Save photo history
+        run: |
+          git config user.name "Dead Flyers Bot"
+          git config user.email "deadflyers-bot@users.noreply.github.com"
+          git add photo_state.json
+          git commit -m "Update photo posting history" || echo "Nothing to commit"
+          git push
