@@ -1,0 +1,71 @@
+name: Dead Flyers publication v2
+
+on:
+  schedule:
+    - cron: "30 23 * * *"
+    - cron: "30 7 * * *"
+    - cron: "30 14 * * *"
+    - cron: "30 19 * * *"
+    - cron: "30 20 * * *"
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: Publication type
+        type: choice
+        options: [text, photo]
+        default: text
+        required: true
+      dry_run:
+        description: Preview without sending
+        type: boolean
+        default: true
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run tests
+        run: python -m unittest discover -s deadflyers_v2/tests -v
+
+  publish:
+    needs: test
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: deadflyers-publish-main
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Publish or preview
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+          INPUT_KIND: ${{ inputs.kind }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: python -m deadflyers_v2.run_workflow
+      - name: Save publication history
+        run: |
+          git config user.name "Dead Flyers Bot"
+          git config user.email "deadflyers-bot@users.noreply.github.com"
+          git add deadflyers_v2/data
+          if ! git diff --cached --quiet; then
+            git commit -m "Update publication history"
+            git push origin HEAD:main
+          fi
