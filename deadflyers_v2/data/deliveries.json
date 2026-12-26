@@ -40,7 +40,7 @@
     "kind": "text",
     "key": "sha256:544adea730ebc1e6a0c74c7815e2d0fbb638910e9cdf5454b5529ffd36a07014",
     "target": "2026-12-26T19:30:00+00:00",
-    "status": "ready",
+    "status": "sending",
     "state_keys": [
       "sha256:0140130a68f919ed35d54f1f8123d017d6c303fdb6f4b378867f2cdd3732b1cb",
       "sha256:2ad310c86f7580b1675af2331a28c5b3df396933f9167908ac9f5df60168acf8",
@@ -49,6 +49,7 @@
       "sha256:cabf2edf7869b0e0f51326e4b5f64e4fc69f436c2089c8754866399a62518e1d",
       "sha256:cc18bdbab36ce7a5ca2fac2065d525b0a5e907a4d9306fdf9330726eb281e2a4"
     ],
-    "reserved_at": "2026-12-26T22:54:12.810902+00:00"
+    "reserved_at": "2026-12-26T22:54:12.810902+00:00",
+    "sending_at": "2026-12-26T22:54:14.551351+00:00"
   }
 ]
