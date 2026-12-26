@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[1]
 CHANNEL = "@deadflyers"
-CAPTION = '🩶🪽\n<a href="https://t.me/DeadFlyers"><b>Dead</b></a>'
+CAPTION = "🪽🩶"
 EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 
 
@@ -111,7 +111,8 @@ def telegram_send(kind, value, token):
     else:
         boundary = "Telegram" + uuid.uuid4().hex
         chunks = []
-        for name, field in (("chat_id", CHANNEL), ("caption", CAPTION), ("parse_mode", "HTML")):
+        for name, field in (("chat_id", CHANNEL), ("caption", CAPTION),
+                            ("show_caption_above_media", "true")):
             chunks.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{field}\r\n'.encode())
         extension = value.suffix.lower()
         mime = mimetypes.guess_type("photo" + extension)[0] or "application/octet-stream"

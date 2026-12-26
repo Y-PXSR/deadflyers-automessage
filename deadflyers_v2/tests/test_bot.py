@@ -83,14 +83,23 @@ class PublicationTests(unittest.TestCase):
 
     @patch("deadflyers_v2.bot.urllib.request.urlopen")
     def test_photo_request(self, open_url):
+        from email import policy
+        from email.parser import BytesParser
+
         response = MagicMock()
         response.__enter__.return_value.read.return_value = b'{"ok":true,"result":{"message_id":8}}'
         open_url.return_value = response
         self.assertEqual(bot.telegram_send("photo", self.root / "photos" / "a.jpg", "dummy"), 8)
         request = open_url.call_args.args[0]
         self.assertTrue(request.full_url.endswith("/sendPhoto"))
-        self.assertIn(bot.CAPTION.encode(), request.data)
-        self.assertIn(b"photo a", request.data)
+        header = f"Content-Type: {request.get_header('Content-type')}\r\n\r\n".encode()
+        message = BytesParser(policy=policy.default).parsebytes(header + request.data)
+        fields = {part.get_param("name", header="content-disposition"): part.get_payload(decode=True)
+                  for part in message.iter_parts()}
+        self.assertEqual(set(fields), {"chat_id", "caption", "show_caption_above_media", "photo"})
+        self.assertEqual(fields["caption"].decode("utf-8"), "🪽🩶")
+        self.assertEqual(fields["show_caption_above_media"], b"true")
+        self.assertEqual(fields["photo"], b"photo a")
 
     @patch("deadflyers_v2.bot.urllib.request.urlopen", side_effect=OSError("dummy"))
     def test_request_failure_does_not_expose_token(self, _):
