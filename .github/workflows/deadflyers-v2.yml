@@ -7,6 +7,8 @@ on:
     - cron: "30 14 * * *"
     - cron: "30 19 * * *"
     - cron: "30 20 * * *"
+    # Recovery checks the durable queue; it does not create new publication slots.
+    - cron: "7,37 * * * *"
   workflow_dispatch:
     inputs:
       kind:
@@ -66,7 +68,18 @@ jobs:
           git config user.name "Dead Flyers Bot"
           git config user.email "deadflyers-bot@users.noreply.github.com"
           git add deadflyers_v2/data/deliveries.json
-          git commit -m "Reserve publication slot"
+          if ! git diff --cached --quiet; then
+            git commit -m "Reserve publication slot"
+          fi
+          git push origin HEAD:main
+      - name: Mark publication as sending
+        if: steps.claim.outputs.claimed == 'true'
+        env:
+          PUBLICATION_SLOT: ${{ steps.claim.outputs.slot }}
+        run: |
+          python -m deadflyers_v2.run_workflow arm
+          git add deadflyers_v2/data/deliveries.json
+          git commit -m "Mark publication as sending"
           git push origin HEAD:main
       - name: Publish reserved slot
         if: steps.claim.outputs.claimed == 'true'
@@ -80,5 +93,9 @@ jobs:
           git add deadflyers_v2/data
           if ! git diff --cached --quiet; then
             git commit -m "Update publication history"
-            git push origin HEAD:main
+            if ! git push origin HEAD:main; then
+              git fetch origin main
+              git rebase FETCH_HEAD
+              git push origin HEAD:main
+            fi
           fi

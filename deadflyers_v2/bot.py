@@ -1,11 +1,13 @@
 """Publish one text or photo to the Dead Flyers Telegram channel."""
 import argparse
 import hashlib
+import html
 import json
 import mimetypes
 import os
 from pathlib import Path
 import random
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -39,15 +41,52 @@ def digest(data):
     return "sha256:" + hashlib.sha256(data).hexdigest()
 
 
+def format_text(post):
+    """Escape plain text and allow only explicit, balanced bold markup."""
+    if isinstance(post, str) and post.strip():
+        return html.escape(post.strip(), quote=False)
+    if not isinstance(post, dict) or set(post) != {"html"} or not isinstance(post["html"], str):
+        raise ValueError("Text posts must be nonempty strings or objects with an html string")
+    source = post["html"].strip()
+    if not source:
+        raise ValueError("Formatted text must not be empty")
+    result = []
+    bold = False
+    for part in re.split(r"(<b>|</b>)", source):
+        if part == "<b>":
+            if bold:
+                raise ValueError("Nested bold tags are not supported")
+            bold = True
+            result.append(part)
+        elif part == "</b>":
+            if not bold:
+                raise ValueError("Unmatched bold closing tag")
+            bold = False
+            result.append(part)
+        else:
+            decoded = re.sub(r"&(?:amp|lt|gt|quot);|&#(?:[0-9]+|x[0-9a-fA-F]+);",
+                             lambda match: html.unescape(match.group()), part)
+            result.append(html.escape(decoded, quote=False))
+    if bold or not re.sub(r"</?b>", "", source).strip():
+        raise ValueError("Bold tags must be balanced and contain text")
+    return "".join(result)
+
+
+def post_key(post):
+    if isinstance(post, str):
+        return digest(post.strip().encode("utf-8"))
+    rendered = html.unescape(re.sub(r"</?b>", "", format_text(post)))
+    return digest(rendered.strip().encode("utf-8"))
+
+
 def candidates(root, kind):
     """Return unique (content key, value) pairs in source order."""
     result = {}
     if kind == "text":
         for post in read_list(root / "posts.json"):
-            if not isinstance(post, str) or not post.strip():
-                raise ValueError("posts.json must contain nonempty strings")
-            post = post.strip()
-            result.setdefault(digest(post.encode("utf-8")), post)
+            format_text(post)
+            post = post.strip() if isinstance(post, str) else post
+            result.setdefault(post_key(post), post)
     elif kind == "photo":
         folder = root / "photos"
         for path in sorted(folder.iterdir()):
@@ -73,7 +112,7 @@ def used_keys(root, kind, raw, items):
         if isinstance(entry, str) and entry.startswith("sha256:"):
             keys.add(entry)
         elif kind == "text" and type(entry) is int and 0 <= entry < len(posts):
-            keys.add(digest(posts[entry].strip().encode("utf-8")))
+            keys.add(post_key(posts[entry]))
         elif kind == "photo" and isinstance(entry, str) and entry in by_name:
             keys.add(by_name[entry])
     return keys & items.keys()
@@ -106,7 +145,8 @@ def telegram_send(kind, value, token):
     endpoint = "sendMessage" if kind == "text" else "sendPhoto"
     url = f"https://api.telegram.org/bot{token}/{endpoint}"
     if kind == "text":
-        data = urllib.parse.urlencode({"chat_id": CHANNEL, "text": value}).encode()
+        data = urllib.parse.urlencode({"chat_id": CHANNEL, "text": format_text(value),
+                                       "parse_mode": "HTML"}).encode()
         request = urllib.request.Request(url, data=data)
     else:
         boundary = "Telegram" + uuid.uuid4().hex
