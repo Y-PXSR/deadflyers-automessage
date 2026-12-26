@@ -83,16 +83,19 @@ def data_dir(root):
     return root / "deadflyers_v2" / "data"
 
 
-def select(root, kind, chooser=random.choice):
+def select(root, kind, chooser=random.choice, blocked=()):
     items = candidates(root, kind)
     state_name = "state.json" if kind == "text" else "photo_state.json"
     state_path = data_dir(root) / state_name
     source_path = state_path if state_path.exists() else root / state_name
     used = used_keys(root, kind, read_list(source_path), items)
-    available = [key for key in items if key not in used]
+    blocked = set(blocked) & items.keys()
+    available = [key for key in items if key not in used and key not in blocked]
     if not available:
         used = set()
-        available = list(items)
+        available = [key for key in items if key not in blocked]
+    if not available:
+        raise ValueError(f"All {kind} items have unresolved reservations")
     key = chooser(available)
     return key, items[key], used, state_path
 

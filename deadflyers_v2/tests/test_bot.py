@@ -117,13 +117,13 @@ class PublicationTests(unittest.TestCase):
         workflow = (bot.ROOT / ".github" / "workflows" / "deadflyers-v2.yml").read_text(encoding="utf-8")
         import re
         crons = re.findall(r'cron: "([^"]+)"', workflow)
-        self.assertCountEqual(crons, ["30 23 * * *", "30 7 * * *", "30 14 * * *",
-                                      "30 19 * * *", "30 20 * * *"])
+        self.assertCountEqual(crons, [f"{minute} {hour} * * *"
+                                      for minute in (30, 31) for hour in (23, 7, 14, 19, 20)])
         self.assertCountEqual(crons, run_workflow.SCHEDULES)
         self.assertEqual(run_workflow.route("schedule", "30 20 * * *", "", ""), ("photo", False))
         for cron in crons:
-            if cron != "30 20 * * *":
-                self.assertEqual(run_workflow.route("schedule", cron, "", ""), ("text", False))
+            kind = "photo" if cron.split()[1] == "20" else "text"
+            self.assertEqual(run_workflow.route("schedule", cron, "", ""), (kind, False))
 
     def test_manual_routing(self):
         self.assertEqual(run_workflow.route("workflow_dispatch", "", "photo", "true"), ("photo", True))

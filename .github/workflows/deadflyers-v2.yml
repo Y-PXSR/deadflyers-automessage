@@ -7,6 +7,12 @@ on:
     - cron: "30 14 * * *"
     - cron: "30 19 * * *"
     - cron: "30 20 * * *"
+    # One fallback trigger per slot. Both triggers share the same slot claim.
+    - cron: "31 23 * * *"
+    - cron: "31 7 * * *"
+    - cron: "31 14 * * *"
+    - cron: "31 19 * * *"
+    - cron: "31 20 * * *"
   workflow_dispatch:
     inputs:
       kind:
@@ -52,18 +58,31 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Publish or preview
+      - name: Claim slot or preview
+        id: claim
         env:
-          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           EVENT_NAME: ${{ github.event_name }}
           SCHEDULE: ${{ github.event.schedule }}
           INPUT_KIND: ${{ inputs.kind }}
           DRY_RUN: ${{ inputs.dry_run }}
-        run: python -m deadflyers_v2.run_workflow
-      - name: Save publication history
+        run: python -m deadflyers_v2.run_workflow claim
+      - name: Save reservation before sending
+        if: steps.claim.outputs.claimed == 'true'
         run: |
           git config user.name "Dead Flyers Bot"
           git config user.email "deadflyers-bot@users.noreply.github.com"
+          git add deadflyers_v2/data/deliveries.json
+          git commit -m "Reserve publication slot"
+          git push origin HEAD:main
+      - name: Publish reserved slot
+        if: steps.claim.outputs.claimed == 'true'
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          PUBLICATION_SLOT: ${{ steps.claim.outputs.slot }}
+        run: python -m deadflyers_v2.run_workflow deliver
+      - name: Save publication history
+        if: steps.claim.outputs.claimed == 'true'
+        run: |
           git add deadflyers_v2/data
           if ! git diff --cached --quiet; then
             git commit -m "Update publication history"
