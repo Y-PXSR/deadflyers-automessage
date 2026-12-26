@@ -117,8 +117,7 @@ class PublicationTests(unittest.TestCase):
         workflow = (bot.ROOT / ".github" / "workflows" / "deadflyers-v2.yml").read_text(encoding="utf-8")
         import re
         crons = re.findall(r'cron: "([^"]+)"', workflow)
-        self.assertCountEqual(crons, [f"{minute} {hour} * * *"
-                                      for minute in (30, 31) for hour in (23, 7, 14, 19, 20)])
+        self.assertCountEqual(crons, [f"30 {hour} * * *" for hour in (23, 7, 14, 19, 20)])
         self.assertCountEqual(crons, run_workflow.SCHEDULES)
         self.assertEqual(run_workflow.route("schedule", "30 20 * * *", "", ""), ("photo", False))
         for cron in crons:

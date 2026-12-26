@@ -75,7 +75,7 @@ class DeliveryTests(unittest.TestCase):
         midnight = datetime(2026, 12, 26, 0, 0, tzinfo=tehran)
         expected = datetime(2026, 12, 25, 20, 30, tzinfo=UTC)
         self.assertEqual(delivery.target_in_window("30 20 * * *", midnight), expected)
-        self.assertEqual(delivery.target_in_window("31 20 * * *", midnight), expected)
+        self.assertIsNone(delivery.target_in_window("31 20 * * *", midnight))
         self.assertIsNone(delivery.target_in_window("30 20 * * *", midnight.replace(tzinfo=None)))
 
     def test_duplicate_slot_and_rerun_never_claim_again(self):
@@ -88,16 +88,12 @@ class DeliveryTests(unittest.TestCase):
             self.deliver(slot)
         self.assertEqual(len(self.sent), 1)
 
-    def test_fallback_shares_primary_slot(self):
-        primary = self.claim()
-        self.assertIsNone(self.claim(cron="31 23 * * *", run="2", now=TARGET + timedelta(seconds=60)))
-        self.assertEqual(self.deliver(primary), "sent")
-        self.assertIsNone(self.claim(cron="31 23 * * *", run="3", now=TARGET + timedelta(seconds=60)))
-        next_day = TARGET + timedelta(days=1, seconds=60)
-        fallback = self.claim(cron="31 23 * * *", run="4", now=next_day)
-        self.assertIsNotNone(fallback)
-        self.assertEqual(self.deliver(fallback, run="4", now=next_day), "sent")
-        self.assertEqual(len(self.sent), 2)
+    def test_only_the_scheduled_minute_can_send(self):
+        self.assertEqual(delivery.target_in_window(CRON, TARGET + timedelta(seconds=59)), TARGET)
+        self.assertIsNone(delivery.target_in_window(CRON, TARGET + timedelta(seconds=60)))
+        slot = self.claim()
+        self.assertEqual(self.deliver(slot, now=TARGET + timedelta(seconds=60)), "expired")
+        self.assertFalse(self.sent)
 
     def test_manual_preview_does_not_claim(self):
         output = self.root / "output"

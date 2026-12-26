@@ -4,22 +4,15 @@ import time
 
 from . import bot
 
-PRIMARY_SCHEDULES = {
+SCHEDULES = {
     "30 23 * * *": "text",
     "30 7 * * *": "text",
     "30 14 * * *": "text",
     "30 19 * * *": "text",
     "30 20 * * *": "photo",
 }
-FALLBACK_SCHEDULES = {
-    cron.replace("30 ", "31 ", 1): cron for cron in PRIMARY_SCHEDULES
-}
-SCHEDULES = {
-    **PRIMARY_SCHEDULES,
-    **{fallback: PRIMARY_SCHEDULES[primary] for fallback, primary in FALLBACK_SCHEDULES.items()},
-}
 EARLY_SECONDS = 120
-LATE_SECONDS = 120
+WINDOW_SECONDS = 60
 
 
 def utc_now():
@@ -31,11 +24,10 @@ def target_in_window(schedule, now):
     if schedule not in SCHEDULES or now.tzinfo is None:
         return None
     now = now.astimezone(timezone.utc)
-    primary = FALLBACK_SCHEDULES.get(schedule, schedule)
-    minute, hour, *_ = primary.split()
+    minute, hour, *_ = schedule.split()
     target = now.replace(hour=int(hour), minute=int(minute), second=0, microsecond=0)
     offset = (now - target).total_seconds()
-    if -EARLY_SECONDS <= offset <= LATE_SECONDS:
+    if -EARLY_SECONDS <= offset < WINDOW_SECONDS:
         return target
     return None
 
@@ -48,7 +40,7 @@ def wait_for_slot(schedule, clock=utc_now, sleep=time.sleep):
     if remaining > 0:
         sleep(remaining)
     now = clock()
-    return target if target <= now <= target + timedelta(seconds=LATE_SECONDS) else None
+    return target if target <= now < target + timedelta(seconds=WINDOW_SECONDS) else None
 
 
 def ledger_path(root):
@@ -105,7 +97,7 @@ def deliver(root, slot, run_id, token, clock=utc_now, sender=bot.telegram_send):
     now = clock()
     if entry["target"]:
         target = datetime.fromisoformat(entry["target"])
-        if not target <= now <= target + timedelta(seconds=LATE_SECONDS):
+        if not target <= now < target + timedelta(seconds=WINDOW_SECONDS):
             entry["status"] = "expired"
             bot.write_json(ledger_path(root), ledger)
             return "expired"

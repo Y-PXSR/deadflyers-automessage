@@ -7,12 +7,6 @@ on:
     - cron: "30 14 * * *"
     - cron: "30 19 * * *"
     - cron: "30 20 * * *"
-    # One fallback trigger per slot. Both triggers share the same slot claim.
-    - cron: "31 23 * * *"
-    - cron: "31 7 * * *"
-    - cron: "31 14 * * *"
-    - cron: "31 19 * * *"
-    - cron: "31 20 * * *"
   workflow_dispatch:
     inputs:
       kind:
