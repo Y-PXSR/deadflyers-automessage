@@ -56,6 +56,28 @@ class DeliveryTests(unittest.TestCase):
         self.assertIsNone(self.claim(now=TARGET - timedelta(seconds=1)))
         self.assertFalse(delivery.ledger_path(self.root).exists())
 
+    def test_observed_delayed_runs_are_skipped(self):
+        # Publication timestamps from the three historical scheduled runs.
+        cases = [
+            ("30 19 * * *", "2026-12-25T23:29:20+00:00"),
+            ("30 20 * * *", "2026-12-26T00:25:38+00:00"),
+            ("30 23 * * *", "2026-12-26T03:13:05+00:00"),
+        ]
+        for cron, timestamp in cases:
+            with self.subTest(cron=cron):
+                now = datetime.fromisoformat(timestamp)
+                self.assertIsNone(delivery.target_in_window(cron, now))
+                self.assertIsNone(self.claim(cron=cron, now=now))
+        self.assertFalse(delivery.ledger_path(self.root).exists())
+
+    def test_tehran_date_rollover_matches_utc_slot(self):
+        tehran = timezone(timedelta(hours=3, minutes=30))
+        midnight = datetime(2026, 12, 26, 0, 0, tzinfo=tehran)
+        expected = datetime(2026, 12, 25, 20, 30, tzinfo=UTC)
+        self.assertEqual(delivery.target_in_window("30 20 * * *", midnight), expected)
+        self.assertEqual(delivery.target_in_window("31 20 * * *", midnight), expected)
+        self.assertIsNone(delivery.target_in_window("30 20 * * *", midnight.replace(tzinfo=None)))
+
     def test_duplicate_slot_and_rerun_never_claim_again(self):
         slot = self.claim()
         self.assertIsNone(self.claim(run="2"))
