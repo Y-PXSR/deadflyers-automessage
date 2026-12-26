@@ -66,5 +66,16 @@
     "source": "schedule",
     "slot": "schedule:2026-12-26T20:30:00+00:00",
     "filename": "photo_2026-12-24_21-49-59.jpg"
+  },
+  {
+    "kind": "text",
+    "key": "sha256:e19da4758ed772406d33cf791f3c8b34648952c6395b6131871e2a0fc7b54f72",
+    "message_id": 309,
+    "published_at": "2026-12-26T23:54:20.137943+00:00",
+    "source": "schedule",
+    "slot": "schedule:2026-12-26T23:30:00+00:00",
+    "text": {
+      "html": "<b>یه روزی همین لحظه‌های معمولی، می‌شن حسرتی که دیگه راه برگشت نداره.</b>"
+    }
   }
 ]
