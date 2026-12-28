@@ -119,5 +119,16 @@
     "source": "schedule",
     "slot": "schedule:2026-12-27T20:30:00+00:00",
     "filename": "photo_2026-12-24_21-50-25.jpg"
+  },
+  {
+    "kind": "text",
+    "key": "sha256:7e351c812e4e9f50a53b5332b005923f4dfef9064b5c7afb5728ca6656f3bc1f",
+    "message_id": 316,
+    "published_at": "2026-12-28T00:09:01.693666+00:00",
+    "source": "schedule",
+    "slot": "schedule:2026-12-27T23:30:00+00:00",
+    "text": {
+      "html": "<b>تو رفتی و من موندم با آهنگایی که دیگه نمی‌تونم بی‌تفاوت از کنارشون رد بشم.</b>"
+    }
   }
 ]
