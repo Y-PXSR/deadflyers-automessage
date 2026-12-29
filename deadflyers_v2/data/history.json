@@ -172,5 +172,16 @@
     "source": "schedule",
     "slot": "schedule:2026-12-28T20:30:00+00:00",
     "filename": "photo_2026-12-24_21-49-52.jpg"
+  },
+  {
+    "kind": "text",
+    "key": "sha256:357bf10f0549476f315d158550bfeb92263378da3a2a828477789fdf0b5b5baf",
+    "message_id": 322,
+    "published_at": "2026-12-29T02:32:34.684439+00:00",
+    "source": "schedule",
+    "slot": "schedule:2026-12-28T23:30:00+00:00",
+    "text": {
+      "html": "<b>دلم برای روزایی تنگ شده که هنوز نمی‌دونستم قراره این‌قدر دلتنگ بشم.</b>"
+    }
   }
 ]
