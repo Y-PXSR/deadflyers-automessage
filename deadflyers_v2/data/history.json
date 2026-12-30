@@ -225,5 +225,16 @@
     "source": "schedule",
     "slot": "schedule:2026-12-29T20:30:00+00:00",
     "filename": "photo_2026-12-24_21-50-20.jpg"
+  },
+  {
+    "kind": "text",
+    "key": "sha256:ffd69f259e172b020756544125d7bc42e3f04ccf1345914b8123bb5f3a1e7dbb",
+    "message_id": 329,
+    "published_at": "2026-12-30T00:52:55.525275+00:00",
+    "source": "schedule",
+    "slot": "schedule:2026-12-29T23:30:00+00:00",
+    "text": {
+      "html": "<b>آدم وقتی زیادی منتظر می‌مونه، حتی رسیدن هم دیگه خوشحالش نمی‌کنه.</b>"
+    }
   }
 ]
