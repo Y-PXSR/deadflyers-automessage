@@ -558,5 +558,22 @@
     "reserved_at": "2026-12-30T20:50:54.755385+00:00",
     "sending_at": "2026-12-30T20:50:56.075828+00:00",
     "message_id": 333
+  },
+  {
+    "slot": "schedule:2026-12-30T20:30:00+00:00",
+    "run_id": "52852703235",
+    "kind": "photo",
+    "key": "sha256:ba76a8a3660d62e51012deea24fa29c85d5eae870602aebb59b67d1bb7059261",
+    "target": "2026-12-30T20:30:00+00:00",
+    "status": "ready",
+    "state_keys": [
+      "sha256:20af4f2f6e3519098261e7d6f07549fa7f456a6648e2dcb03308d0f2cb565d05",
+      "sha256:486bc89eaabecf71c354002d6bfcf37a5e851ac31e7ebf09d4e3b047118d7dbd",
+      "sha256:5417ebbd9f1566d719513c16ae670390f5f15fcb32749202f4d55f15df1e57fb",
+      "sha256:ab4d67e9580391005bd41b29a0a72d4dfd389f0b25a97e2048a244e306a211cd",
+      "sha256:ba76a8a3660d62e51012deea24fa29c85d5eae870602aebb59b67d1bb7059261",
+      "sha256:f094ff32233729a2d9942e2cc97db120db612d313fbb54f01a5cf0196e727fe2"
+    ],
+    "reserved_at": "2026-12-30T22:26:15.711055+00:00"
   }
 ]
