@@ -734,7 +734,7 @@
     "kind": "photo",
     "key": "sha256:574276635f772b60bcf362d05e7ff13a8a5b3e35e9600a0f1b5c25f3b077b6b4",
     "target": "2026-12-31T20:30:00+00:00",
-    "status": "sending",
+    "status": "sent",
     "state_keys": [
       "sha256:20af4f2f6e3519098261e7d6f07549fa7f456a6648e2dcb03308d0f2cb565d05",
       "sha256:486bc89eaabecf71c354002d6bfcf37a5e851ac31e7ebf09d4e3b047118d7dbd",
@@ -745,6 +745,7 @@
       "sha256:f094ff32233729a2d9942e2cc97db120db612d313fbb54f01a5cf0196e727fe2"
     ],
     "reserved_at": "2026-12-31T23:52:33.829930+00:00",
-    "sending_at": "2026-12-31T23:52:35.134202+00:00"
+    "sending_at": "2026-12-31T23:52:35.134202+00:00",
+    "message_id": 342
   }
 ]
