@@ -695,7 +695,7 @@
     "kind": "text",
     "key": "sha256:eeb387bb28d32ffa1509f90106aa39121743b63c1f87a9cf43d66a3e54dd3320",
     "target": "2026-12-31T19:30:00+00:00",
-    "status": "sending",
+    "status": "sent",
     "state_keys": [
       "sha256:0140130a68f919ed35d54f1f8123d017d6c303fdb6f4b378867f2cdd3732b1cb",
       "sha256:0a3426c63992ff2a5a6c5992853806b088dcd10326388a44e6512665367e8d18",
@@ -725,6 +725,7 @@
       "sha256:ffd69f259e172b020756544125d7bc42e3f04ccf1345914b8123bb5f3a1e7dbb"
     ],
     "reserved_at": "2026-12-31T20:59:06.105730+00:00",
-    "sending_at": "2026-12-31T20:59:08.113315+00:00"
+    "sending_at": "2026-12-31T20:59:08.113315+00:00",
+    "message_id": 341
   }
 ]
