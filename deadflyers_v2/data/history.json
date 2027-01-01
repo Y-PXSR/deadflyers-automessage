@@ -331,5 +331,16 @@
     "source": "schedule",
     "slot": "schedule:2026-12-31T20:30:00+00:00",
     "filename": "photo_2026-12-24_21-50-26.jpg"
+  },
+  {
+    "kind": "text",
+    "key": "sha256:d897e048da731d0124d32f9c8e28a1e469ce9d75ba9e2a2dfc0699e84ed06555",
+    "message_id": 343,
+    "published_at": "2027-01-01T00:50:45.094239+00:00",
+    "source": "schedule",
+    "slot": "schedule:2026-12-31T23:30:00+00:00",
+    "text": {
+      "html": "<b>ما باختیم؛ نه به هم، به چیزایی که هیچ‌وقت نتونستیم درستشون کنیم.</b>"
+    }
   }
 ]
